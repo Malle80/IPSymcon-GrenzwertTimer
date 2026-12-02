@@ -69,7 +69,26 @@ class GrenzwertTimer extends IPSModule
 
     public function GetConfigurationForm()
     {
-        return file_get_contents(__DIR__ . '/form.json');
+        $form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
+
+        if (!is_array($form)) {
+            return file_get_contents(__DIR__ . '/form.json');
+        }
+
+        if (!isset($form['actions']) || !is_array($form['actions'])) {
+            $form['actions'] = [];
+        }
+
+        // The action checkbox reflects and changes the same variable shown in the object tree.
+        $form['actions'][] = [
+            'type' => 'CheckBox',
+            'name' => 'Aktiv',
+            'caption' => 'Aktiv',
+            'value' => $this->GetValue('Aktiv'),
+            'onChange' => "IPS_RequestAction(\$id, 'Aktiv', \$Aktiv);"
+        ];
+
+        return json_encode($form);
     }
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
