@@ -1,0 +1,14 @@
+{
+  "id": "{A8D9C6F1-7B42-4E31-9C85-2D6F0A31B742}",
+  "name": "Grenzwert Timer",
+  "type": 3,
+  "vendor": "Malle80",
+  "aliases": [
+    "GrenzwertTimer"
+  ],
+  "parentRequirements": [],
+  "childRequirements": [],
+  "implemented": [],
+  "prefix": "GWT",
+  "url": "https://github.com/Malle80/IPSymcon-GrenzwertTimer"
+}

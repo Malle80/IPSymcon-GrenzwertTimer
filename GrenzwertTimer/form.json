@@ -1,0 +1,30 @@
+{
+  "elements": [
+    {
+      "type": "SelectVariable",
+      "name": "SourceVariableID",
+      "caption": "Messwert-Variable"
+    },
+    {
+      "type": "NumberSpinner",
+      "name": "Threshold",
+      "caption": "Grenzwert",
+      "digits": 3
+    },
+    {
+      "type": "NumberSpinner",
+      "name": "DurationSeconds",
+      "caption": "Timer-Dauer (s)",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    {
+      "type": "NumberSpinner",
+      "name": "NachlaufAnzeige",
+      "caption": "Nachlauf Anzeige (s)",
+      "minimum": 0,
+      "maximum": 86400
+    }
+  ],
+  "actions": []
+}
