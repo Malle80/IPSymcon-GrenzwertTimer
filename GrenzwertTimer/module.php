@@ -15,14 +15,25 @@ class GrenzwertTimer extends IPSModule
 
         $this->RegisterVariableBoolean('Aktiv', 'Aktiv', '~Switch');
         $this->EnableAction('Aktiv');
+
         $this->RegisterVariableBoolean('Anzeige', 'Anzeige', '~Switch');
         $this->RegisterVariableBoolean('Fertig', 'Fertig', '~Switch');
-        $this->RegisterVariableBoolean('Läuft', 'Läuft', '~Switch');
 
-        $this->RegisterTimer('CompletionTimer', 0,
-            'GWT_CompleteCycle($_IPS[\'TARGET\']);');
-        $this->RegisterTimer('NachlaufTimer', 0,
-            'GWT_EndDisplay($_IPS[\'TARGET\']);');
+        // Interne Idents dürfen nur Buchstaben und Zahlen enthalten.
+        // Der sichtbare Variablenname bleibt "Läuft".
+        $this->RegisterVariableBoolean('Laeuft', 'Läuft', '~Switch');
+
+        // Timer werden über RequestAction an öffentliche Instanzmethoden weitergeleitet.
+        $this->RegisterTimer(
+            'CompletionTimer',
+            0,
+            'IPS_RequestAction($_IPS[\'TARGET\'], \'CompleteCycle\', true);'
+        );
+        $this->RegisterTimer(
+            'NachlaufTimer',
+            0,
+            'IPS_RequestAction($_IPS[\'TARGET\'], \'EndDisplay\', true);'
+        );
     }
 
     public function ApplyChanges()
@@ -63,23 +74,27 @@ class GrenzwertTimer extends IPSModule
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
     {
-        if ($Message === VM_UPDATE &&
+        if (
+            $Message === VM_UPDATE &&
             $SenderID === $this->ReadPropertyInteger('SourceVariableID') &&
-            $this->GetValue('Aktiv')) {
+            $this->GetValue('Aktiv')
+        ) {
             $this->EvaluateSource();
         }
     }
 
     public function RequestAction($Ident, $Value)
     {
-        if ($Ident === 'GWT_CompleteCycle') {
+        if ($Ident === 'CompleteCycle') {
             $this->CompleteCycle();
             return;
         }
-        if ($Ident === 'GWT_EndDisplay') {
+
+        if ($Ident === 'EndDisplay') {
             $this->EndDisplay();
             return;
         }
+
         if ($Ident !== 'Aktiv') {
             throw new Exception('Invalid Ident: ' . $Ident);
         }
@@ -103,7 +118,7 @@ class GrenzwertTimer extends IPSModule
 
         $this->SetTimerInterval('CompletionTimer', 0);
         $this->SetValue('Fertig', true);
-        $this->SetValue('Läuft', false);
+        $this->SetValue('Laeuft', false);
 
         $delay = max(0, $this->ReadPropertyInteger('NachlaufAnzeige'));
         if ($delay === 0) {
@@ -116,6 +131,7 @@ class GrenzwertTimer extends IPSModule
     public function EndDisplay()
     {
         $this->SetTimerInterval('NachlaufTimer', 0);
+
         if ($this->GetValue('Aktiv')) {
             $this->SetValue('Anzeige', false);
         }
@@ -134,7 +150,7 @@ class GrenzwertTimer extends IPSModule
             $this->SetTimerInterval('NachlaufTimer', 0);
             $this->SetValue('Anzeige', false);
             $this->SetValue('Fertig', false);
-            $this->SetValue('Läuft', false);
+            $this->SetValue('Laeuft', false);
             $this->SetStatus(IS_INVALID);
             return;
         }
@@ -146,27 +162,33 @@ class GrenzwertTimer extends IPSModule
         }
 
         $this->SetStatus(IS_ACTIVE);
+
         $value = GetValue($sourceID);
         $threshold = $this->ReadPropertyFloat('Threshold');
 
         if ($value > $threshold) {
             $this->SetTimerInterval('CompletionTimer', 0);
             $this->SetTimerInterval('NachlaufTimer', 0);
-            $this->SetValue('Läuft', true);
+            $this->SetValue('Laeuft', true);
             $this->SetValue('Anzeige', true);
             $this->SetValue('Fertig', false);
             return;
         }
 
-        if ($value < $threshold && !$this->GetValue('Fertig') &&
-            $this->GetTimerInterval('CompletionTimer') === 0) {
+        if (
+            $value < $threshold &&
+            !$this->GetValue('Fertig') &&
+            $this->GetTimerInterval('CompletionTimer') === 0
+        ) {
             $duration = max(0, $this->ReadPropertyInteger('DurationSeconds'));
+
             if ($duration === 0) {
                 $this->CompleteCycle();
             } else {
                 $this->SetTimerInterval('CompletionTimer', $duration * 1000);
             }
         }
+
         // Bei exakt gleichem Grenzwert bleibt der aktuelle Zustand erhalten.
     }
 
@@ -176,7 +198,6 @@ class GrenzwertTimer extends IPSModule
         $this->SetTimerInterval('NachlaufTimer', 0);
         $this->SetValue('Anzeige', false);
         $this->SetValue('Fertig', false);
-        $this->SetValue('Läuft', false);
+        $this->SetValue('Laeuft', false);
     }
 }
-
