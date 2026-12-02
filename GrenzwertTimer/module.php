@@ -180,18 +180,3 @@ class GrenzwertTimer extends IPSModule
     }
 }
 
-function GWT_CompleteCycle($InstanceID)
-{
-    if (IPS_InstanceExists($InstanceID)) {
-        IPS_GetInstance($InstanceID);
-        // Timer-Callback wird über eine öffentliche Instanzmethode ausgeführt.
-        IPS_RequestAction($InstanceID, 'GWT_CompleteCycle', true);
-    }
-}
-
-function GWT_EndDisplay($InstanceID)
-{
-    if (IPS_InstanceExists($InstanceID)) {
-        IPS_RequestAction($InstanceID, 'GWT_EndDisplay', true);
-    }
-}
