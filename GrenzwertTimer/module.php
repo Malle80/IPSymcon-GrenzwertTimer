@@ -83,7 +83,7 @@ class GrenzwertTimer extends IPSModule
         $form['actions'][] = [
             'type' => 'CheckBox',
             'name' => 'Aktiv',
-            'caption' => 'Aktiv',
+            'caption' => 'Modul Aktiv',
             'value' => $this->GetValue('Aktiv'),
             'onChange' => "IPS_RequestAction(\$id, 'Aktiv', \$Aktiv);"
         ];
