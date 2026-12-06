@@ -8,7 +8,13 @@
     {
       "type": "NumberSpinner",
       "name": "Threshold",
-      "caption": "Grenzwert",
+      "caption": "Grenzwert Läuft",
+      "digits": 3
+    },
+    {
+      "type": "NumberSpinner",
+      "name": "ThresholdFertig",
+      "caption": "Grenzwert Fertig",
       "digits": 3
     },
     {
