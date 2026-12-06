@@ -8,6 +8,7 @@ class GrenzwertTimer extends IPSModule
 
         $this->RegisterPropertyInteger('SourceVariableID', 0);
         $this->RegisterPropertyFloat('Threshold', 0.0);
+        $this->RegisterPropertyFloat('ThresholdFertig', 0.0);
         $this->RegisterPropertyInteger('DurationSeconds', 60);
         $this->RegisterPropertyInteger('NachlaufAnzeige', 10);
 
@@ -183,9 +184,10 @@ class GrenzwertTimer extends IPSModule
         $this->SetStatus(IS_ACTIVE);
 
         $value = GetValue($sourceID);
-        $threshold = $this->ReadPropertyFloat('Threshold');
+        $thresholdLaeuft = $this->ReadPropertyFloat('Threshold');
+        $thresholdFertig = $this->ReadPropertyFloat('ThresholdFertig');
 
-        if ($value > $threshold) {
+        if ($value > $thresholdLaeuft) {
             $this->SetTimerInterval('CompletionTimer', 0);
             $this->SetTimerInterval('NachlaufTimer', 0);
             $this->SetValue('Laeuft', true);
@@ -195,7 +197,8 @@ class GrenzwertTimer extends IPSModule
         }
 
         if (
-            $value < $threshold &&
+            $this->GetValue('Laeuft') &&
+            $value < $thresholdFertig &&
             !$this->GetValue('Fertig') &&
             $this->GetTimerInterval('CompletionTimer') === 0
         ) {
